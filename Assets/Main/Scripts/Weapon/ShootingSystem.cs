@@ -41,7 +41,6 @@ public class ShootingSystem : MonoBehaviour
     private float reloadTimer;
     private float currentRecoil;
     private float recoilVelocity;
-    private float baseX;
 
     private float shakeTimer;
     private float shakeIntensity;
@@ -60,11 +59,10 @@ public class ShootingSystem : MonoBehaviour
         pistolAmmo = pistol.maxAmmo;
         shotgunAmmo = shotgun.maxAmmo;
         current = shotgun;
+
         if (cameraTransform != null)
-        {
-            baseX = cameraTransform.localEulerAngles.x;
             cameraBaseLocalPos = cameraTransform.localPosition;
-        }
+
         UpdateUI();
     }
 
@@ -311,10 +309,8 @@ public class ShootingSystem : MonoBehaviour
         currentRecoil += recoilVelocity * Time.deltaTime;
         currentRecoil = Mathf.Lerp(currentRecoil, 0f, Time.deltaTime * current.recoilRecover);
 
-        float angle = cameraTransform.localEulerAngles.x;
-        float targetX = baseX - currentRecoil;
-        float smoothedX = Mathf.LerpAngle(angle, targetX, Time.deltaTime * 20f);
-        cameraTransform.localRotation = Quaternion.Euler(smoothedX, 0f, 0f);
+        Vector3 recoilOffset = -cameraTransform.forward * currentRecoil * 0.01f;
+        cameraTransform.localPosition = cameraBaseLocalPos + recoilOffset;
     }
 
     void ApplyShake()
@@ -327,13 +323,9 @@ public class ShootingSystem : MonoBehaviour
             Vector3 offset = Random.insideUnitSphere * shakeIntensity;
             cameraTransform.localPosition = cameraBaseLocalPos + offset;
         }
-        else
+        else if (currentRecoil <= 0.001f)
         {
-            cameraTransform.localPosition = Vector3.Lerp(
-                cameraTransform.localPosition,
-                cameraBaseLocalPos,
-                Time.deltaTime * 20f
-            );
+            cameraTransform.localPosition = cameraBaseLocalPos;
         }
     }
 
