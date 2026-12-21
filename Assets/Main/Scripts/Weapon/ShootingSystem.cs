@@ -26,9 +26,11 @@ public class ShootingSystem : MonoBehaviour
     public WeaponSettings shotgun;
     public GameObject bulletPrefab;
     public Transform cameraTransform;
+    public Transform muzzlePoint;
     public TMP_Text ammoText;
     public TMP_Text reloadText;
     public AudioSource audioSource;
+    public Animator weaponAnimator;
 
     private WeaponSettings current;
     private int pistolAmmo;
@@ -45,6 +47,9 @@ public class ShootingSystem : MonoBehaviour
     private float shakeIntensity;
     private Vector3 cameraBaseLocalPos;
 
+    private float shootAnimTimer = 0f;
+    private bool waitingIdleAfterShoot = false;
+
     void Start()
     {
         isPistol = false;
@@ -59,12 +64,29 @@ public class ShootingSystem : MonoBehaviour
         UpdateUI();
     }
 
+    public void SetMuzzle(Transform newMuzzle)
+    {
+        muzzlePoint = newMuzzle;
+    }
+
     public void SetWeapon(bool selectPistol)
     {
         if (isReloading) return;
         isPistol = selectPistol;
         current = isPistol ? pistol : shotgun;
         UpdateUI();
+    }
+
+    public void PlayWeaponState(string state)
+    {
+        if (weaponAnimator == null) return;
+
+        weaponAnimator.ResetTrigger("Shoot");
+        weaponAnimator.ResetTrigger("Reload");
+        weaponAnimator.ResetTrigger("Equip");
+        weaponAnimator.ResetTrigger("Idle");
+
+        weaponAnimator.SetTrigger(state);
     }
 
     void Update()
@@ -83,6 +105,7 @@ public class ShootingSystem : MonoBehaviour
             {
                 isReloading = false;
                 SetCurrentAmmo(current.maxAmmo);
+                PlayWeaponState("Idle");
                 UpdateUI();
             }
         }
@@ -105,6 +128,17 @@ public class ShootingSystem : MonoBehaviour
                         audioSource.PlayOneShot(current.emptySound);
                     fireTimer = current.fireRate;
                 }
+            }
+        }
+
+        if (waitingIdleAfterShoot)
+        {
+            shootAnimTimer -= Time.deltaTime;
+            if (shootAnimTimer <= 0f)
+            {
+                waitingIdleAfterShoot = false;
+                if (!isReloading)
+                    PlayWeaponState("Idle");
             }
         }
 
@@ -132,6 +166,10 @@ public class ShootingSystem : MonoBehaviour
         shakeTimer = current.shakeDuration;
         shakeIntensity = current.shakeIntensity;
 
+        PlayWeaponState("Shoot");
+        waitingIdleAfterShoot = true;
+        shootAnimTimer = Mathf.Max(current.fireRate, 0.12f);
+
         SpawnMuzzleFlash();
 
         for (int i = 0; i < current.pellets; i++)
@@ -149,6 +187,9 @@ public class ShootingSystem : MonoBehaviour
 
             if (Physics.Raycast(ray, out RaycastHit hit, 100f))
             {
+                if (hit.collider.CompareTag("Player"))
+                    continue;
+
                 endPoint = hit.point;
                 EnemyMovement enemy = hit.collider.GetComponent<EnemyMovement>();
                 if (enemy != null)
@@ -165,15 +206,19 @@ public class ShootingSystem : MonoBehaviour
     {
         if (bulletPrefab == null) return;
 
-        GameObject bullet = Instantiate(bulletPrefab, start, Quaternion.LookRotation(end - start));
+        Vector3 spawnPos = muzzlePoint != null ? muzzlePoint.position : start;
+        Vector3 dir = (end - spawnPos).normalized;
+
+        GameObject bullet = Instantiate(bulletPrefab, spawnPos, Quaternion.LookRotation(dir));
 
         TrailRenderer trail = bullet.GetComponent<TrailRenderer>();
         if (trail == null)
         {
             trail = bullet.AddComponent<TrailRenderer>();
-            trail.time = 0.05f;
-            trail.startWidth = 0.04f;
+            trail.time = 0.08f;
+            trail.startWidth = 0.05f;
             trail.endWidth = 0f;
+            trail.alignment = LineAlignment.View;
             trail.material = new Material(Shader.Find("Sprites/Default"));
             trail.startColor = Color.yellow;
             trail.endColor = new Color(1f, 0.8f, 0f, 0f);
@@ -181,14 +226,19 @@ public class ShootingSystem : MonoBehaviour
 
         BulletMove mover = bullet.AddComponent<BulletMove>();
         mover.target = end;
-        mover.speed = 180f;
+        mover.speed = 60f;
     }
 
     void SpawnMuzzleFlash()
     {
+        Vector3 pos = muzzlePoint != null
+            ? muzzlePoint.position
+            : cameraTransform.position + cameraTransform.forward * 0.8f;
+        Quaternion rot = muzzlePoint != null ? muzzlePoint.rotation : cameraTransform.rotation;
+
         GameObject flash = new GameObject("MuzzleFlash");
-        flash.transform.position = cameraTransform.position + cameraTransform.forward * 0.8f;
-        flash.transform.rotation = cameraTransform.rotation;
+        flash.transform.position = pos;
+        flash.transform.rotation = rot;
 
         ParticleSystem ps = flash.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -227,8 +277,10 @@ public class ShootingSystem : MonoBehaviour
     {
         isReloading = true;
         reloadTimer = current.reloadTime;
+        waitingIdleAfterShoot = false;
         if (audioSource != null && current.reloadSound != null)
             audioSource.PlayOneShot(current.reloadSound);
+        PlayWeaponState("Reload");
         UpdateUI();
     }
 

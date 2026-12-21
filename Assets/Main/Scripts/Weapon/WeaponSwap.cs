@@ -5,6 +5,10 @@ public class WeaponSwap : MonoBehaviour
 {
     public GameObject pistolObject;
     public GameObject shotgunObject;
+    public Transform pistolMuzzle;
+    public Transform shotgunMuzzle;
+    public Animator pistolAnimator;
+    public Animator shotgunAnimator;
     public ShootingSystem shooting;
 
     private bool isPistol = false;
@@ -13,13 +17,15 @@ public class WeaponSwap : MonoBehaviour
     {
         if (shooting == null) shooting = GetComponent<ShootingSystem>();
         SelectShotgun();
+        if (shotgunAnimator != null)
+            shotgunAnimator.SetTrigger("Idle");
     }
 
     void Update()
     {
-
         if (Keyboard.current == null) return;
         if (shooting != null && shooting.isReloading) return;
+
         if (Keyboard.current.digit1Key.wasPressedThisFrame)
             SelectShotgun();
 
@@ -42,7 +48,13 @@ public class WeaponSwap : MonoBehaviour
         isPistol = true;
         if (pistolObject != null) pistolObject.SetActive(true);
         if (shotgunObject != null) shotgunObject.SetActive(false);
-        if (shooting != null) shooting.SetWeapon(true);
+        if (shooting != null)
+        {
+            shooting.weaponAnimator = pistolAnimator;
+            shooting.SetWeapon(true);
+            shooting.SetMuzzle(pistolMuzzle);
+            shooting.PlayWeaponState("Equip");
+        }
     }
 
     void SelectShotgun()
@@ -50,6 +62,12 @@ public class WeaponSwap : MonoBehaviour
         isPistol = false;
         if (pistolObject != null) pistolObject.SetActive(false);
         if (shotgunObject != null) shotgunObject.SetActive(true);
-        if (shooting != null) shooting.SetWeapon(false);
+        if (shooting != null)
+        {
+            shooting.weaponAnimator = shotgunAnimator;
+            shooting.SetWeapon(false);
+            shooting.SetMuzzle(shotgunMuzzle);
+            shooting.PlayWeaponState("Equip");
+        }
     }
 }
