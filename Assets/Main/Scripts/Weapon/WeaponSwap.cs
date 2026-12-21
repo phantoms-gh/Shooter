@@ -16,9 +16,18 @@ public class WeaponSwap : MonoBehaviour
     void Start()
     {
         if (shooting == null) shooting = GetComponent<ShootingSystem>();
-        SelectShotgun();
-        if (shotgunAnimator != null)
-            shotgunAnimator.SetTrigger("Idle");
+
+        isPistol = false;
+        if (pistolObject != null) pistolObject.SetActive(false);
+        if (shotgunObject != null) shotgunObject.SetActive(true);
+        if (shooting != null)
+        {
+            shooting.weaponAnimator = shotgunAnimator;
+            shooting.SetWeapon(false);
+            shooting.SetMuzzle(shotgunMuzzle);
+            if (shotgunAnimator != null && shotgunAnimator.runtimeAnimatorController != null)
+                shotgunAnimator.CrossFadeInFixedTime("Shotgun_Idle", 0.05f);
+        }
     }
 
     void Update()
@@ -53,7 +62,7 @@ public class WeaponSwap : MonoBehaviour
             shooting.weaponAnimator = pistolAnimator;
             shooting.SetWeapon(true);
             shooting.SetMuzzle(pistolMuzzle);
-            shooting.PlayWeaponState("Equip");
+            shooting.PlayEquip();
         }
     }
 
@@ -67,7 +76,7 @@ public class WeaponSwap : MonoBehaviour
             shooting.weaponAnimator = shotgunAnimator;
             shooting.SetWeapon(false);
             shooting.SetMuzzle(shotgunMuzzle);
-            shooting.PlayWeaponState("Equip");
+            shooting.PlayEquip();
         }
     }
 }

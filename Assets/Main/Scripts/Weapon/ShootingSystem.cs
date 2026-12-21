@@ -49,10 +49,14 @@ public class ShootingSystem : MonoBehaviour
 
     private float shootAnimTimer = 0f;
     private bool waitingIdleAfterShoot = false;
+    private float equipTimer = 0f;
+
+    private string statePrefix = "Shotgun";
 
     void Start()
     {
         isPistol = false;
+        statePrefix = "Shotgun";
         pistolAmmo = pistol.maxAmmo;
         shotgunAmmo = shotgun.maxAmmo;
         current = shotgun;
@@ -73,25 +77,42 @@ public class ShootingSystem : MonoBehaviour
     {
         if (isReloading) return;
         isPistol = selectPistol;
+        statePrefix = isPistol ? "Pistol" : "Shotgun";
         current = isPistol ? pistol : shotgun;
         UpdateUI();
     }
 
-    public void PlayWeaponState(string state)
+    public void PlayWeaponState(string shortState)
     {
         if (weaponAnimator == null) return;
+        if (!weaponAnimator.gameObject.activeInHierarchy) return;
+        if (weaponAnimator.runtimeAnimatorController == null) return;
 
-        weaponAnimator.ResetTrigger("Shoot");
-        weaponAnimator.ResetTrigger("Reload");
-        weaponAnimator.ResetTrigger("Equip");
-        weaponAnimator.ResetTrigger("Idle");
+        string fullState;
+        if (shortState == "Idle")
+            fullState = statePrefix + "_Idle";
+        else
+            fullState = statePrefix + shortState;
 
-        weaponAnimator.SetTrigger(state);
+        weaponAnimator.CrossFadeInFixedTime(fullState, 0.05f);
+    }
+
+    public void PlayEquip()
+    {
+        waitingIdleAfterShoot = false;
+        isReloading = false;
+        equipTimer = 0.35f;
+        PlayWeaponState("Equip");
     }
 
     void Update()
     {
         if (Mouse.current == null) return;
+
+        if (equipTimer > 0f)
+        {
+            equipTimer -= Time.deltaTime;
+        }
 
         if (Keyboard.current.rKey.wasPressedThisFrame && !isReloading && GetCurrentAmmo() < current.maxAmmo)
         {
@@ -105,11 +126,12 @@ public class ShootingSystem : MonoBehaviour
             {
                 isReloading = false;
                 SetCurrentAmmo(current.maxAmmo);
+                waitingIdleAfterShoot = false;
                 PlayWeaponState("Idle");
                 UpdateUI();
             }
         }
-        else
+        else if (equipTimer <= 0f)
         {
             fireTimer -= Time.deltaTime;
 
@@ -137,7 +159,7 @@ public class ShootingSystem : MonoBehaviour
             if (shootAnimTimer <= 0f)
             {
                 waitingIdleAfterShoot = false;
-                if (!isReloading)
+                if (!isReloading && equipTimer <= 0f)
                     PlayWeaponState("Idle");
             }
         }
@@ -276,8 +298,8 @@ public class ShootingSystem : MonoBehaviour
     void StartReload()
     {
         isReloading = true;
-        reloadTimer = current.reloadTime;
         waitingIdleAfterShoot = false;
+        reloadTimer = current.reloadTime;
         if (audioSource != null && current.reloadSound != null)
             audioSource.PlayOneShot(current.reloadSound);
         PlayWeaponState("Reload");

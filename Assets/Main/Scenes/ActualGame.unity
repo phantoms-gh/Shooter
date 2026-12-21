@@ -809,11 +809,11 @@ MonoBehaviour:
     recoilRecover: 8
     shakeIntensity: 0.04
     shakeDuration: 0.08
-    shootSound: {fileID: 0}
-    reloadSound: {fileID: 0}
-    emptySound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: f14eab7a8e64ddb4c8d78030cf1e889e, type: 3}
+    reloadSound: {fileID: 8300000, guid: 4fe6557f84497cc44b48c359daf631f3, type: 3}
+    emptySound: {fileID: 8300000, guid: 94dab994e59cb2f40bc508914ab5cf0b, type: 3}
   shotgun:
-    damage: 15
+    damage: 5
     fireRate: 0.8
     maxAmmo: 6
     pellets: 6
@@ -823,9 +823,9 @@ MonoBehaviour:
     recoilRecover: 8
     shakeIntensity: 0.012
     shakeDuration: 0.15
-    shootSound: {fileID: 0}
-    reloadSound: {fileID: 0}
-    emptySound: {fileID: 0}
+    shootSound: {fileID: 8300000, guid: 270449c600398724abbafb63fe08365f, type: 3}
+    reloadSound: {fileID: 8300000, guid: 3b9e271201aeed34493dc48746d144f7, type: 3}
+    emptySound: {fileID: 8300000, guid: 94dab994e59cb2f40bc508914ab5cf0b, type: 3}
   bulletPrefab: {fileID: 1276885512958874841, guid: 2dd9fa09e55f38d469aae601022afcd7, type: 3}
   cameraTransform: {fileID: 330585546}
   muzzlePoint: {fileID: 0}
