@@ -2140,13 +2140,13 @@ MonoBehaviour:
   enemyPrefab: {fileID: 6418659523114625009, guid: 9816e796d8b9c6648bd65188d94b4b96, type: 3}
   spawnCenter: {fileID: 904951576}
   spawnRadius: 8
-  spawnInterval: 5
+  spawnInterval: 3
   maxEnemies: 10
   minDistanceFromPlayer: 6
   timerText: {fileID: 329391669}
-  spawnIntervalDecrease: 0.4
-  minSpawnInterval: 0.8
-  maxEnemiesIncreasePerMinute: 3
+  spawnIntervalDecrease: 0.25
+  minSpawnInterval: 0.5
+  maxEnemiesIncreasePerMinute: 5
 --- !u!1 &1364969167
 GameObject:
   m_ObjectHideFlags: 0
