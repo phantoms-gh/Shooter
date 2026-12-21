@@ -163,7 +163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a95d62ba3a908094f9844708d8782311, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayersDeath
-  gameOverScreen: {fileID: 1982404752}
+  gameOverPanel: {fileID: 1982404752}
   playerHealth: {fileID: 404597259}
 --- !u!1 &311028656
 GameObject:
@@ -643,14 +643,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 6
-  sprintSpeed: 9
   lookSpeed: 0.15
   jumpHeight: 2.5
-  gravity: -19.62
-  fallMultiplier: 2.2
-  coyoteTime: 0.15
-  jumpBufferTime: 0.15
   cameraTransform: {fileID: 330585546}
+  gravity: -19.62
 --- !u!143 &404597254
 CharacterController:
   m_ObjectHideFlags: 0
@@ -767,6 +763,7 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   healthText: {fileID: 471803950}
+  damageEffect: {fileID: 777374835}
 --- !u!114 &404597260
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1234,6 +1231,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 651196380}
+  m_CullTransparentMesh: 1
+--- !u!1 &777374833
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 777374834}
+  - component: {fileID: 777374836}
+  - component: {fileID: 777374835}
+  m_Layer: 5
+  m_Name: DamageEffect
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &777374834
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777374833}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1695913006}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0.0013733, y: 2.9301}
+  m_SizeDelta: {x: 1986.7, y: 1049.6}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &777374835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777374833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0, b: 0, a: 0}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &777374836
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777374833}
   m_CullTransparentMesh: 1
 --- !u!1 &787578091
 GameObject:
@@ -2068,7 +2140,7 @@ MonoBehaviour:
   enemyPrefab: {fileID: 6418659523114625009, guid: 9816e796d8b9c6648bd65188d94b4b96, type: 3}
   spawnCenter: {fileID: 904951576}
   spawnRadius: 8
-  spawnInterval: 6
+  spawnInterval: 5
   maxEnemies: 10
   minDistanceFromPlayer: 6
 --- !u!1 &1364969167
@@ -2386,7 +2458,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.015000105, y: -3.3989258}
-  m_SizeDelta: {x: 1972.3, y: 1073.3}
+  m_SizeDelta: {x: 2004, y: 1075.9}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1480599358
 MonoBehaviour:
@@ -2606,7 +2678,7 @@ Canvas:
   m_GameObject: {fileID: 1695913002}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 1
+  m_RenderMode: 0
   m_Camera: {fileID: 330585545}
   m_PlaneDistance: 1
   m_PixelPerfect: 0
@@ -2633,6 +2705,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 777374834}
   - {fileID: 471803949}
   - {fileID: 1474300414}
   - {fileID: 311028657}

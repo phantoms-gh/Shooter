@@ -5,9 +5,11 @@ public class EnemyMovement : MonoBehaviour
     public float moveSpeed = 3f;
     public float maxHealth = 50f;
     public float damageToPlayer = 20f;
-    public float attackRange = 1.2f;
+    public float attackRange = 2.2f;
     public float attackCooldown = 1f;
-    public float stopDistance = 1.1f;
+    public float stopDistance = 1.8f;
+    public float separationRadius = 1.2f;
+    public float separationForce = 2f;
 
     private float currentHealth;
     private Transform player;
@@ -45,6 +47,8 @@ public class EnemyMovement : MonoBehaviour
                 transform.rotation = Quaternion.LookRotation(dir);
         }
 
+        SeparateFromOtherEnemies();
+
         if (dist <= attackRange && Time.time - lastAttackTime >= attackCooldown)
         {
             PlayerHealth ph = player.GetComponent<PlayerHealth>();
@@ -53,6 +57,31 @@ public class EnemyMovement : MonoBehaviour
                 ph.TakeDamage(damageToPlayer);
                 lastAttackTime = Time.time;
             }
+        }
+    }
+
+    void SeparateFromOtherEnemies()
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, separationRadius);
+        Vector3 push = Vector3.zero;
+
+        foreach (Collider h in hits)
+        {
+            if (h.gameObject == gameObject) continue;
+            if (h.GetComponent<EnemyMovement>() == null) continue;
+
+            Vector3 diff = transform.position - h.transform.position;
+            diff.y = 0f;
+            float d = diff.magnitude;
+            if (d > 0.001f && d < separationRadius)
+            {
+                push += diff.normalized * (separationRadius - d);
+            }
+        }
+
+        if (push.sqrMagnitude > 0.0001f)
+        {
+            transform.position += push.normalized * separationForce * Time.deltaTime;
         }
     }
 

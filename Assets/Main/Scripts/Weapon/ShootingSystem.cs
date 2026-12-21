@@ -85,7 +85,7 @@ public class ShootingSystem : MonoBehaviour
     public void PlayWeaponState(string shortState)
     {
         if (weaponAnimator == null) return;
-        if (!weaponAnimator.gameObject.activeInHierarchy) return;
+        if (!weaponAnimator.isActiveAndEnabled) return;
         if (weaponAnimator.runtimeAnimatorController == null) return;
 
         string fullState;
@@ -94,7 +94,8 @@ public class ShootingSystem : MonoBehaviour
         else
             fullState = statePrefix + shortState;
 
-        weaponAnimator.CrossFadeInFixedTime(fullState, 0.05f);
+        if (weaponAnimator.HasState(0, Animator.StringToHash(fullState)))
+            weaponAnimator.CrossFadeInFixedTime(fullState, 0.05f);
     }
 
     public void PlayEquip()
@@ -108,16 +109,14 @@ public class ShootingSystem : MonoBehaviour
     void Update()
     {
         if (Mouse.current == null) return;
+        if (PlayersDeath.Instance != null && PlayersDeath.Instance.IsGameOver) return;
+        if (Time.timeScale == 0f) return;
 
         if (equipTimer > 0f)
-        {
             equipTimer -= Time.deltaTime;
-        }
 
         if (Keyboard.current.rKey.wasPressedThisFrame && !isReloading && GetCurrentAmmo() < current.maxAmmo)
-        {
             StartReload();
-        }
 
         if (isReloading)
         {
@@ -215,9 +214,7 @@ public class ShootingSystem : MonoBehaviour
                 endPoint = hit.point;
                 EnemyMovement enemy = hit.collider.GetComponent<EnemyMovement>();
                 if (enemy != null)
-                {
                     enemy.TakeDamage(current.damage);
-                }
             }
 
             SpawnBulletTrail(ray.origin, endPoint);

@@ -5,10 +5,12 @@ public class PlayersDeath : MonoBehaviour
 {
     public static PlayersDeath Instance { get; private set; }
 
-    public GameObject gameOverScreen;
+    public GameObject gameOverPanel;
     public PlayerHealth playerHealth;
 
     private bool isGameOver = false;
+
+    public bool IsGameOver => isGameOver;
 
     void Awake()
     {
@@ -22,7 +24,8 @@ public class PlayersDeath : MonoBehaviour
 
     void Start()
     {
-        if (gameOverScreen != null) gameOverScreen.SetActive(false);
+        Time.timeScale = 1f;
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
         if (playerHealth == null)
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
@@ -43,7 +46,7 @@ public class PlayersDeath : MonoBehaviour
         if (isGameOver) return;
         isGameOver = true;
 
-        if (gameOverScreen != null) gameOverScreen.SetActive(true);
+        if (gameOverPanel != null) gameOverPanel.SetActive(true);
         Time.timeScale = 0f;
     }
 
