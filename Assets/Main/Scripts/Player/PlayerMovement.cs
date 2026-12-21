@@ -29,6 +29,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f) return;
         Vector2 mouseDelta = Mouse.current.delta.ReadValue();
         verticalRotation -= mouseDelta.y * lookSpeed;
         verticalRotation = Mathf.Clamp(verticalRotation, -80f, 80f);
